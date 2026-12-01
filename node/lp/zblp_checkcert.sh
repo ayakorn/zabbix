@@ -31,7 +31,9 @@ threshold_epoch=$(( current_epoch + (warning_days * 86400) ))
 
 status_dat=/var/tmp/zblp_checkcert.dat
 status_log=/var/tmp/zblp_checkcert.log
+status_all_log=/var/tmp/zblp_checkcertall.log
 > $status_log
+> $status_all_log
 
 SKIP_SERIAL="7E1AA9AA11E69D67 32A78E407D402032"
 
@@ -65,6 +67,7 @@ for line in $(cat $status_dat | grep -oP '<a\s+href="\K[^"]+(?=">Download PEM ch
 
             days_left=$(( (exp_epoch - current_epoch) / 86400 ))
 
+            echo "$subject ($serial) will expire in $days_left days" >> $status_all_log
             # ตรวจสอบใกล้หมดอายุ
             if [ "$exp_epoch" -le "$threshold_epoch" ]; then
                 echo "$subject ($serial) will expire in $days_left days" >> $status_log

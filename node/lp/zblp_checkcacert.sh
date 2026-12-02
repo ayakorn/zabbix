@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# crontab user postgres
-# 5 1 * * * /home/lesspaper/zabbix/lp/zblp_checkcert.sh -z 10.130.118.72 -h lesspaper2 -s /home/lesspaper/zabbix -e https://10.130.96.215:5442 > /dev/null 2>&1
+# crontab user lesspaper
+# 5 1 * * * /home/lesspaper/zabbix/lp/zblp_checkcacert.sh -z 10.130.118.72 -h lesspaper2 -s /home/lesspaper/zabbix -e https://10.130.96.215:5442 > /dev/null 2>&1
 
 export zbhost=__NO__
 export zbserver=__NO__
@@ -24,14 +24,14 @@ while getopts "h:z:s:e:v" opt; do
     esac
 done
 
-# กำหนดเกณฑ์แจ้งเตือน (30 วัน)
-warning_days=30
+# กำหนดเกณฑ์แจ้งเตือน (12 วัน)
+warning_days=12
 current_epoch=$(date +%s)
 threshold_epoch=$(( current_epoch + (warning_days * 86400) ))
 
-status_dat=/var/tmp/zblp_checkcert.dat
-status_log=/var/tmp/zblp_checkcert.log
-status_all_log=/var/tmp/zblp_checkcertall.log
+status_dat=/var/tmp/zblp_checkcacert.dat
+status_log=/var/tmp/zblp_checkcacert.log
+status_all_log=/var/tmp/zblp_checkcacertall.log
 > $status_log
 > $status_all_log
 
@@ -81,7 +81,7 @@ done
 status_msg=$(cat $status_log | sort | uniq | tr '\n' ';')
 if [ $verbose -eq 1 ]
 then
-    cat $status_msg
+    cat $status_log | sort | uniq
 else
     $zbhome/bin/zabbix_sender -z $zbserver -s $zbhost -k cacert.info -o "$status_msg"
 fi
